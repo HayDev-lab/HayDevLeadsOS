@@ -3,6 +3,92 @@
 Public product history. Internal development logs live outside the source
 repository (kept privately by the maintaining team).
 
+## 0.19.4 — Production Hardening (Dependencies · Windows Build · Strictness · UI Tests)
+
+Hardening round on top of the 0.19.3 security hotfix. No new product
+features; no security control was relaxed.
+
+### Dependency / supply-chain
+
+- Removed two UNUSED runtime dependencies, eliminating two vulnerable
+  chains without any upgrade: `@mdxeditor/editor` (js-yaml chain) and
+  `react-syntax-highlighter` (prismjs chain). Zero imports in `src/`.
+- `sharp` 0.34.x → **0.35.4** (libvips/libheif CVEs; API-compatible for
+  Next.js image optimization).
+- `deepmerge-ts` refreshed in the lockfile; the residual advisory lives in
+  the `prisma` CLI chain (`prisma < 8.1`) and is **DEV_ONLY** — the CLI never
+  runs in production, where only the generated `@prisma/client` is used.
+  `prisma` moved to `devDependencies` to encode that classification.
+- `npm audit`: 9 findings (5 high runtime-relevant) → **3, all in the
+  dev-only prisma CLI chain**. Zero known CRITICAL/HIGH runtime advisories.
+
+### Windows / cross-platform build
+
+- `build` no longer uses `cp -r` (broken under the Windows bun shell):
+  new cross-platform `scripts/package-standalone.ts` (fs.cpSync) copies
+  `.next/static` + `public` into the standalone artifact and FAILS the build
+  if the output is incomplete (no more silent broken packaging).
+- `outputFileTracingRoot` + `turbopack.root` pinned to the project dir —
+  an unrelated parent lockfile (e.g. `C:\Users\<user>\package-lock.json`)
+  previously made Next nest the standalone output under a workspace path.
+- Clean Windows build verified: `rm -rf .next && bun run build` = one
+  command, exit 0, flat `.next/standalone/server.js`, boots in production
+  mode (demo invariant enforced) and serves the API. CI (Ubuntu) is
+  unaffected — the packaging script is process-portable.
+
+### Fonts — deterministic, network-independent builds
+
+- Geist / Geist Mono moved from `next/font/google` (fetched
+  fonts.googleapis.com at build time — flaky/blocked networks failed
+  `next build`) to the official **`geist` npm package** (SIL-OFL-1.1,
+  self-hosted from node_modules). CSS variables unchanged
+  (`--font-geist-sans` / `--font-geist-mono`); Armenian UI text continues
+  to render via the same system-font fallback as before.
+
+### TypeScript hardening (staged)
+
+- `noImplicitAny: true` (was explicitly false) + `noFallthroughCasesInSwitch:
+  true` — 0 new errors (11 implicit-any sites fixed in the leads list,
+  automation processor, delivery fan-out).
+- Server-side `any` eliminated: `src/lib` + `src/app/api` now have **0**
+  `any`/`as any` (auth/session/webhook/Meta/integration boundaries were
+  already clean). Remaining `any`s are UI-layer only (~148, typed API client
+  migration deferred to a dedicated round).
+- Deferred (measured, out of scope): `noUncheckedIndexedAccess` (197 hits),
+  `exactOptionalPropertyTypes` (91 hits).
+
+### CSV import — header auto-map
+
+- New centralized `normalizeCsvHeader` + `LEAD_CSV_FIELD_ALIASES`:
+  `firstName`, `First Name`, `FIRST_NAME`, `first-name`, `fullname`,
+  `surname`, `email address`, `phone number`, `deal value`, … all map
+  correctly (previously only snake_case keys matched). Conservative alias
+  list — no fuzzy guessing; explicit `mapping` still wins. Formula-injection
+  export defenses unchanged and re-tested.
+
+### UI test foundation (previously zero)
+
+- Component tests (Testing Library + happy-dom, bun test): leads table
+  render, export wiring (`/api/v1/export`), sanitized-error DOM contract,
+  integrations/webhook surface (endpoint visible, **secret never in DOM**,
+  SSRF help text), automations list.
+- Browser E2E smoke (`e2e/smoke.e2e.ts`, Playwright chromium, run via
+  `bunx playwright test`): 12 checks — routes load, lead detail opens,
+  legacy webhook API 404, canonical webhook UI, CSV import dialog with
+  safe fixture, export download with formula-neutralization assertion,
+  zero console errors / page errors / 5xx. QA data uses canary markers and
+  self-cleans.
+
+### Regression status
+
+- All v0.19.3 security controls re-verified green (error redaction, CSV
+  formula defense, legacy webhook removal, canonical webhook masking, SSRF,
+  trusted proxy, reset-token logging, Meta webhook limits, import limits,
+  demo-mode boot invariant) — see `tests/security/`.
+- Known limitations: prisma-CLI dev-only advisory (no safe fix < 8.1 major);
+  `bun run build`'s dev-server script still pipes through `tee` (dev only);
+  Playwright suite requires a chromium download on first run.
+
 ## 0.19.3 — Final Production Closure & P2 Debt
 
 Maintenance/hardening round: closes everything left open after 0.19.2.
