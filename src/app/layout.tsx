@@ -1,19 +1,15 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+// v0.19.4: Geist/Geist Mono are SELF-HOSTED via the official `geist` package
+// (SIL-OFL-1.1, shipped inside node_modules) instead of next/font/google.
+// Production builds no longer require fonts.googleapis.com — a flaky or
+// blocked network previously failed `next build` outright. The CSS variables
+// (--font-geist-sans / --font-geist-mono) are unchanged, so no CSS moves.
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { Providers } from "./providers";
 import { cookies, headers } from "next/headers";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "HAYDEV LeadOS — Lead Management",
@@ -31,7 +27,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang={initialLocale} suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}>
+      <body className={`${GeistSans.variable} ${GeistMono.variable} antialiased bg-background text-foreground`}>
         <Providers initialLocale={initialLocale} nonce={nonce}>{children}</Providers>
         <Toaster />
       </body>
