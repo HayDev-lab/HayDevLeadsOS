@@ -79,3 +79,6 @@ tests/*.sh
 
 # Skills directory
 /skills/
+# playwright artifacts (v0.19.4)
+playwright-report/
+test-results/
