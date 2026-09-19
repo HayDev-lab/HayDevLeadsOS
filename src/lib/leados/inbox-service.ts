@@ -46,8 +46,23 @@ export async function getInboxStats(orgId: string) {
 }
 
 /** Group messages by conversationId (or fall back to fromHandle + source). */
-export function groupByConversation(rows: any[]) {
-  const groups = new Map<string, { id: string; source: string; handle: string | null; leadId: string | null; lead: any; messages: any[]; lastAt: Date }>();
+// Row type = exactly what listMessages returns (v0.19.4: no implicit any —
+// the conversation group reuses the hydrated lead and message rows as-is).
+type InboxMessageRow = Awaited<ReturnType<typeof listMessages>>[number];
+
+export function groupByConversation(rows: InboxMessageRow[]) {
+  const groups = new Map<
+    string,
+    {
+      id: string;
+      source: string;
+      handle: string | null;
+      leadId: string | null;
+      lead: InboxMessageRow["lead"];
+      messages: InboxMessageRow[];
+      lastAt: Date;
+    }
+  >();
   for (const r of rows) {
     const key = r.conversationId || `${r.source}:${r.fromHandle || "anon"}`;
     const existing = groups.get(key);

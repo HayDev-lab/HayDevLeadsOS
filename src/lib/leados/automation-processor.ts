@@ -138,7 +138,9 @@ export async function runAutomationProcessor(
       summary.budgetExceeded = true;
       break;
     }
-    const candidateEvents = await db.domainEvent.findMany({
+    // Explicit row type (v0.19.4 noImplicitAny): breaks the TS7022
+    // self-referential inference cycle through the cursor below.
+    const candidateEvents: Awaited<ReturnType<typeof db.domainEvent.findMany>> = await db.domainEvent.findMany({
       where: {
         organizationId: orgId,
         type: { in: Array.from(rulesByTrigger.keys()) },

@@ -4,7 +4,7 @@ import { getSession, canMutate } from "@/lib/leados/context";
 import { ok, badRequest, apiError, notFound, validate, parseJson } from "@/lib/leados/api";
 import { z } from "zod";
 import { normalizePhone, normalizeEmail } from "@/lib/leados/normalize";
-import { createLead } from "@/lib/leados/lead-service";
+import { createLead, type CreateLeadInput } from "@/lib/leados/lead-service";
 
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
@@ -69,12 +69,11 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
 
     const res = await createLead(session.orgId, session.userId, {
       firstName: msg.fromHandle ? msg.fromHandle.split(/[ @]/)[0] : "New",
-      company: null,
       sourceType: msg.source,
       summary: `Created from ${msg.source} message`,
       note: msg.content.slice(0, 1000),
       force: true,
-    } as any);
+    } satisfies CreateLeadInput);
 
     await db.incomingMessage.update({
       where: { id },

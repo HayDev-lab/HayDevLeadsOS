@@ -125,7 +125,9 @@ export async function fanoutNotificationDeliveries(
       summary.budgetExceeded = true;
       break;
     }
-    const notifications = await db.notification.findMany({
+    // Explicit row type (v0.19.4 noImplicitAny): the cursor interplay below
+    // made TS infer this circularly (TS7022) without an annotation.
+    const notifications: Awaited<ReturnType<typeof db.notification.findMany>> = await db.notification.findMany({
       where: {
         organizationId: orgId,
         fanoutAt: null,

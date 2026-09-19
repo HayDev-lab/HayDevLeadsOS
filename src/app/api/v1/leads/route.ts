@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import type { Prisma } from "@prisma/client";
 import { getSession } from "@/lib/leados/context";
 import { ok, badRequest, apiError, notFound, validate, qInt, qStr, qArr, qBool, paginate, parseJson } from "@/lib/leados/api";
 import { LeadCreate } from "@/lib/schemas/lead";
@@ -132,8 +133,11 @@ export async function GET(req: Request) {
       owner: { select: { id: true, name: true, avatarColor: true } },
       leadTags: { include: { tag: true } },
     };
+    type LeadRow = Prisma.LeadGetPayload<{ include: typeof include }>;
 
-    let rows;
+    // Explicit row type (v0.19.4 noImplicitAny): rows is assigned in every
+    // branch below, but the bare `let rows;` broke inference (TS7034).
+    let rows: LeadRow[] = [];
     let total: number;
     let firstResponseMap = new Map<string, Date>();
     let taskMap = await getFollowUpTaskMap(session.orgId, []);

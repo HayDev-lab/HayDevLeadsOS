@@ -22,7 +22,7 @@ export async function GET(req: Request) {
       return ok(stats);
     }
     const rows = await listMessages(session.orgId, { source, unassigned });
-    const conversations = groupByConversation(rows as any[]);
+    const conversations = groupByConversation(rows);
     return ok({ rows, conversations, total: rows.length });
   } catch (e) {
     return apiError("inbox-list-failed", e);
