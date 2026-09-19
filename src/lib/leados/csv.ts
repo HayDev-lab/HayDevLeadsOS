@@ -73,6 +73,64 @@ export function toCsv(rows: Record<string, unknown>[]): string {
   return lines.join("\n");
 }
 
+// ---------------------------------------------------------------------------
+// CSV IMPORT HEADER NORMALIZATION (v0.19.4)
+// ---------------------------------------------------------------------------
+// Import files in the wild use camelCase ("firstName"), spaced ("First Name"),
+// upper ("FIRST_NAME") and hyphenated variants. normalizeCsvHeader folds a
+// raw header to a canonical key (trim → lowercase → strip spaces/underscores/
+// hyphens) and LEAD_CSV_FIELD_ALIASES maps it onto a LeadOS lead field.
+// Only aliases that match the existing import semantics are listed — no
+// fuzzy guessing that could destructively mis-map a column.
+
+/** trim → lowercase → strip spaces/underscores/hyphens. */
+export function normalizeCsvHeader(header: string): string {
+  return header.trim().toLowerCase().replace(/[\s_-]+/g, "");
+}
+
+/** Normalized header key → lead field (createLead input semantics). */
+export const LEAD_CSV_FIELD_ALIASES: Record<string, string> = {
+  // identity
+  firstname: "firstName",
+  first: "firstName",
+  name: "firstName",
+  fullname: "firstName", // follows the existing `name → firstName` alias
+  full: "firstName",
+  lastname: "lastName",
+  last: "lastName",
+  surname: "lastName",
+  // organization
+  company: "company",
+  companyname: "company",
+  organization: "company",
+  organisation: "company",
+  // contacts
+  phone: "phone",
+  tel: "phone",
+  telephone: "phone",
+  mobile: "phone",
+  phonenumber: "phone",
+  email: "email",
+  mail: "email",
+  emailaddress: "email",
+  // pipeline
+  source: "sourceType",
+  sourcetype: "sourceType",
+  leadsource: "sourceType",
+  stage: "stageId",
+  owner: "ownerId",
+  priority: "priority",
+  // commercial / notes
+  value: "estimatedValue",
+  estimatedvalue: "estimatedValue",
+  dealvalue: "estimatedValue",
+  budget: "estimatedValue",
+  summary: "summary",
+  requirements: "requirements",
+  note: "note",
+  notes: "note",
+};
+
 /** Parse CSV text with hard limits. Throws CsvLimitError when a limit is hit. */
 export function parseCsv(
   text: string,

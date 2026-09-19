@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession, canMutate } from "@/lib/leados/context";
 import { ok, badRequest, apiError, parseJson } from "@/lib/leados/api";
-import { parseCsv, CsvLimitError, MAX_CSV_IMPORT_BYTES } from "@/lib/leados/csv";
+import { parseCsv, CsvLimitError, MAX_CSV_IMPORT_BYTES, normalizeCsvHeader, LEAD_CSV_FIELD_ALIASES } from "@/lib/leados/csv";
 import { normalizePhone, normalizeEmail } from "@/lib/leados/normalize";
 import { createLead } from "@/lib/leados/lead-service";
 import { z } from "zod";
@@ -47,31 +47,15 @@ export async function POST(req: Request) {
     }
     if (!rows.length) return badRequest("empty-csv");
 
-    // auto-map: header → field (case-insensitive). Allow override.
-    const auto: Record<string, string> = {
-      first_name: "firstName",
-      first: "firstName",
-      name: "firstName",
-      last_name: "lastName",
-      last: "lastName",
-      company: "company",
-      organization: "company",
-      phone: "phone",
-      email: "email",
-      source: "sourceType",
-      stage: "stageId",
-      owner: "ownerId",
-      priority: "priority",
-      value: "estimatedValue",
-      budget: "estimatedValue",
-      summary: "summary",
-      requirements: "requirements",
-      note: "note",
-    };
+    // auto-map (v0.19.4): headers are normalized (trim/lowercase, spaces,
+    // underscores and hyphens stripped) and matched against the centralized
+    // alias table in lib/leados/csv.ts — so `firstName`, `First Name`,
+    // `FIRST_NAME` and `first_name` all map to firstName. Explicit
+    // per-header `mapping` still wins over the auto map.
     const mapping = v.data.mapping ?? {};
     const mappedHeaders: Record<string, string> = {};
     for (const h of headers) {
-      const key = (mapping[h] || auto[h.toLowerCase()] || "").toString();
+      const key = (mapping[h] || LEAD_CSV_FIELD_ALIASES[normalizeCsvHeader(h)] || "").toString();
       if (key) mappedHeaders[h] = key;
     }
 
