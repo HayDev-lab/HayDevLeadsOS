@@ -286,10 +286,12 @@ function NavList({ currentView, attentionCount, inboxUnassigned, onNavigate }: {
             onClick={() => { navigate(n.view); onNavigate?.(); }}
             className={cn(
               "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition relative",
-              active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-accent hover:text-foreground"
+              // design system v1 (§38): active = subtle translucent fill +
+              // lime left indicator, never a solid lime button
+              active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-accent hover:text-foreground"
             )}
           >
-            {active && <span className="absolute left-0.5 top-1/2 -translate-y-1/2 h-5 w-1 rounded-full bg-primary-foreground/80" aria-hidden="true" />}
+            {active && <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-full bg-primary shadow-[0_0_8px_var(--glow-primary-soft)]" aria-hidden="true" />}
             <Icon className="h-4 w-4" />
             <span className="font-medium">{t(n.key)}</span>
             {badge > 0 && (

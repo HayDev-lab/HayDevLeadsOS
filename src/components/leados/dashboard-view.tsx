@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
+import { DashboardHero } from "./dashboard/dashboard-hero";
 
 export function DashboardView() {
   const { t, locale } = useLocale();
@@ -49,12 +50,11 @@ export function DashboardView() {
 
   return (
     <div className="px-4 md:px-6 py-5 space-y-5">
-      {/* header */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">{t("dashboard.title")}</h1>
-          <p className="text-sm text-muted-foreground">{t("dashboard.subtitle")}</p>
-        </div>
+      {/* design system v1 hero — ambient bg + HUD labels + TechnologyCore3D */}
+      <DashboardHero title={t("dashboard.title")} subtitle={t("dashboard.subtitle")} locale={locale} />
+
+      {/* header — title/subtitle now live in the hero above; keep the actions */}
+      <div className="flex flex-wrap items-end justify-end gap-3">
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => run.mutate()} disabled={run.isPending}>
             <Zap className="h-3.5 w-3.5 mr-1.5" />
