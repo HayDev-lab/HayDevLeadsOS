@@ -22,7 +22,9 @@ export function Providers({ initialLocale, nonce, children }: { initialLocale?: 
   return (
     // v0.20 §13: nonce stamps next-themes' inline no-FOUC bootstrap script so
     // it passes the production nonce-CSP (the proxy generates it per request).
-    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange nonce={nonce}>
+    // Design system v1: dark is the DEFAULT premium theme (light stays
+    // fully functional via the existing header toggle).
+    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange nonce={nonce}>
       <QueryClientProvider client={client}>
         <LocaleProvider initialLocale={initialLocale}>
           {children}

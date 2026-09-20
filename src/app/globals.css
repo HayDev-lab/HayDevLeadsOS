@@ -78,38 +78,62 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+/*
+ * DARK THEME — HayDev premium reference system (DESIGN_REFERENCE_AUDIT.md).
+ * Values measured from the reference site's own token layer: near-black
+ * green-tinted base, lime primary, glass surfaces, cyan chart accent.
+ */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #0b100e;
+  --foreground: #e4efe4;
+  --card: #111815;
+  --card-foreground: #e4efe4;
+  --popover: #0f1512;
+  --popover-foreground: #e4efe4;
+  --primary: #c5f563;
+  --primary-foreground: #10180c;
+  --secondary: #161d19;
+  --secondary-foreground: #dfe9df;
+  --muted: #141a16;
+  --muted-foreground: #9fae9f;
+  --accent: #1a241d;
+  --accent-foreground: #c5f563;
+  --destructive: #ff8d85;
+  --border: #28352c;
+  --input: #33413a;
+  --ring: #c5f563;
+  --chart-1: #c5f563;
+  --chart-2: #8fd7d2;
+  --chart-3: #8fd7a0;
+  --chart-4: #e3c797;
+  --chart-5: #b3a7e8;
+  --sidebar: #0d1310;
+  --sidebar-foreground: #e4efe4;
+  --sidebar-primary: #c5f563;
+  --sidebar-primary-foreground: #10180c;
+  --sidebar-accent: #1a241d;
+  --sidebar-accent-foreground: #c5f563;
+  --sidebar-border: rgba(205, 239, 229, 0.09);
+  --sidebar-ring: #c5f563;
+
+  /* ---- premium glass / glow / motion tokens (design system v1) ---- */
+  --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018));
+  --glass-bg-flat: rgba(17, 24, 21, 0.52);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-border-strong: rgba(255, 255, 255, 0.16);
+  --glass-highlight: rgba(255, 255, 255, 0.08);
+  --glass-edge-lime: rgba(213, 250, 166, 0.35);
+  --glow-primary: rgba(197, 245, 99, 0.07);
+  --glow-primary-soft: rgba(197, 245, 99, 0.14);
+  --glow-cyan: rgba(143, 215, 210, 0.12);
+  --shadow-card: inset 0 1px 0 var(--glass-highlight), 0 20px 60px rgba(0, 0, 0, 0.3);
+  --shadow-floating: 0 24px 64px -16px rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--glass-highlight);
+  --shadow-cta: inset 0 1px 0 rgba(249, 255, 230, 0.62), inset 0 -1px 0 rgba(188, 240, 121, 0.14),
+    0 3px 0 rgba(15, 28, 9, 0.98), 0 10px 24px rgba(0, 0, 0, 0.3), 0 0 22px var(--glow-primary);
+  --blur-md: 14px;
+  --blur-lg: 18px;
+  --ease-out-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-cta: 12px;
 }
 
 @layer base {
@@ -224,3 +248,229 @@ table.leados-table tbody tr { transition: background 0.12s ease; }
 /* Number tabular for all .tabular-nums elements */
 .tabular-nums { font-variant-numeric: tabular-nums; }
 
+
+/* ======================================================================
+ * PREMIUM DESIGN SYSTEM LAYER (design system v1 — dark only)
+ * Reference language: near-black layered bg, glass surfaces, lime primary,
+ * cyan secondary, mono HUD labels. Light theme stays untouched.
+ * ==================================================================== */
+
+/* ---- Ambient background: layered gradients + fine grid (§10) ---- */
+.dark .ambient-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.dark .ambient-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 72% 18%, var(--glow-primary-soft), transparent 34%),
+    radial-gradient(circle at 18% 78%, var(--glow-cyan), transparent 40%),
+    linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.24));
+}
+.dark .ambient-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(205, 239, 229, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(205, 239, 229, 0.028) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%);
+}
+
+/* ---- Glass surfaces (§11): cards, panels, popovers ---- */
+.dark [data-slot="card"] {
+  background: var(--glass-bg), var(--glass-bg-flat);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(var(--blur-md)) saturate(125%);
+  transition: border-color 0.18s var(--ease-out-premium), box-shadow 0.18s var(--ease-out-premium),
+    transform 0.18s var(--ease-out-premium), background-color 0.18s var(--ease-out-premium);
+}
+.dark [data-slot="card"]:hover {
+  border-color: var(--glass-border-strong);
+}
+.dark .leados-lift:hover {
+  box-shadow: var(--shadow-floating), 0 0 24px var(--glow-primary);
+}
+.dark [data-slot="popover-content"],
+.dark [data-slot="dropdown-menu-content"],
+.dark [data-slot="select-content"],
+.dark [data-slot="command"] {
+  background: var(--glass-bg), rgba(15, 21, 18, 0.86);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-floating);
+  backdrop-filter: blur(var(--blur-lg)) saturate(130%);
+}
+
+/* ---- Buttons (§12): primary = lime CTA, others = dark glass ---- */
+.dark [data-slot="button"] {
+  transition: color 0.18s var(--ease-out-premium), background 0.18s var(--ease-out-premium),
+    border-color 0.18s var(--ease-out-premium), box-shadow 0.18s var(--ease-out-premium),
+    transform 0.18s var(--ease-out-premium);
+}
+.dark [data-slot="button"]:not([data-size="icon"]):active {
+  transform: translateY(0) scale(0.985);
+}
+.dark [data-slot="button"][data-variant="default"] {
+  background: linear-gradient(180deg, rgba(197, 245, 99, 0.96), rgba(168, 220, 74, 0.96));
+  color: #10180c;
+  font-weight: 600;
+  box-shadow: var(--shadow-cta);
+}
+.dark [data-slot="button"][data-variant="default"]:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-cta), 0 0 28px var(--glow-primary-soft);
+}
+.dark [data-slot="button"][data-variant="outline"],
+.dark [data-slot="button"][data-variant="secondary"] {
+  background: var(--glass-bg), rgba(22, 29, 25, 0.6);
+  border-color: var(--glass-border);
+  backdrop-filter: blur(var(--blur-md));
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+.dark [data-slot="button"][data-variant="outline"]:hover,
+.dark [data-slot="button"][data-variant="secondary"]:hover {
+  border-color: var(--glass-edge-lime);
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 6px 18px rgba(0, 0, 0, 0.25), 0 0 16px var(--glow-primary);
+}
+.dark [data-slot="button"][data-variant="ghost"]:hover {
+  background: rgba(197, 245, 99, 0.07);
+}
+
+/* ---- Inputs (§21): dark glass, lime focus ---- */
+.dark [data-slot="input"],
+.dark [data-slot="textarea"] {
+  background: rgba(11, 16, 14, 0.55);
+  border-color: var(--glass-border);
+  transition: border-color 0.18s var(--ease-out-premium), box-shadow 0.18s var(--ease-out-premium);
+}
+.dark [data-slot="input"]:focus-visible,
+.dark [data-slot="textarea"]:focus-visible {
+  border-color: var(--glass-edge-lime);
+  box-shadow: 0 0 0 3px var(--glow-primary);
+  outline: none;
+}
+.dark [data-slot="input"]::placeholder,
+.dark [data-slot="textarea"]::placeholder {
+  color: var(--muted-foreground);
+}
+
+/* ---- Tables (§20): enterprise dark ---- */
+.dark table.leados-table thead th {
+  position: sticky;
+  top: 0;
+  background: rgba(13, 19, 16, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--glass-border);
+}
+.dark table.leados-table tbody tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.dark table.leados-table tbody tr:hover {
+  background: rgba(197, 245, 99, 0.035);
+}
+
+/* ---- Sidebar (§38): near-black glass, lime active indicator ---- */
+.dark [data-slot="sidebar"] {
+  background: rgba(13, 19, 16, 0.88);
+  border-right: 1px solid var(--sidebar-border);
+}
+.dark [data-slot="sidebar-menu-button"].data-\[active\=true\]\:bg-sidebar-accent,
+.dark [data-sidebar="menu-button"][data-active="true"] {
+  box-shadow: inset 2px 0 0 var(--primary);
+}
+
+/* ---- Dialogs / sheets (§37) ---- */
+.dark [data-slot="dialog-content"],
+.dark [data-slot="sheet-content"] {
+  background: var(--glass-bg), rgba(15, 21, 18, 0.92);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-floating);
+  backdrop-filter: blur(22px) saturate(130%);
+}
+.dark [data-radix-dialog-overlay] {
+  background: rgba(4, 7, 6, 0.6);
+  backdrop-filter: blur(3px);
+}
+
+/* ---- HUD labels + section index (§15, §17) ---- */
+.hud-label {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.hud-label::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 8px var(--glow-primary-soft);
+}
+.hud-label--dim::before { display: none; }
+
+/* Two-tone editorial heading (§6) */
+.heading-accent em {
+  font-style: normal;
+  color: var(--primary);
+}
+
+/* ---- Tech divider (§18) ---- */
+.tech-divider {
+  height: 1px;
+  background: linear-gradient(90deg, var(--glass-border-strong), rgba(255, 255, 255, 0.04));
+  position: relative;
+  overflow: visible;
+}
+.tech-divider::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 56px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 10px var(--glow-primary-soft);
+}
+
+/* ---- Status pills (§22): alpha fills, never solid neon ---- */
+.dark [data-slot="badge"] {
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.045);
+  backdrop-filter: blur(6px);
+}
+
+/* ---- Page entrance (§23): restrained fade+rise ---- */
+@keyframes leados-page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.leados-page-in { animation: leados-page-in 0.45s var(--ease-out-premium) both; }
+
+/* ---- Reduced motion: kill decorative layers (§28) ---- */
+@media (prefers-reduced-motion: reduce) {
+  .leados-page-in,
+  .leados-fade-in,
+  .leados-pulse { animation: none !important; }
+  .dark .leados-lift:hover { transform: none; }
+  .dark [data-slot="button"]:hover { transform: none !important; }
+}
+
+/* Mobile glass: lighter blur (§27) */
+@media (max-width: 768px) {
+  .dark [data-slot="card"] { backdrop-filter: blur(10px) saturate(120%); }
+  .dark [data-slot="dialog-content"],
+  .dark [data-slot="sheet-content"] { backdrop-filter: blur(14px) saturate(125%); }
+}
