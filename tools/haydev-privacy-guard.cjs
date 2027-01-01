@@ -1,7 +1,7 @@
 'use strict';
 // Inspect Git's index, never follow symlinks or run tools from staged content.
 // Node 18+ and Git. No network, package installation, or secret values in logs.
-const {execFileSync} = require('node:child_process');
+let execFileSync;
 function git(args, input) {
   return execFileSync('git', ['--no-replace-objects', ...args], {
     input, stdio: ['pipe','pipe','pipe'], timeout: 60000, maxBuffer: 40*1024*1024,
@@ -30,7 +30,8 @@ function contentKind(b) {
   if (/\b(?:gh[pousr]_[a-zA-Z\d]{36,255}|github_pat_[\w]{75,255}|xox[baprs]-[a-zA-Z0-9-]{30,200}|sk_live_[\w]{24,255}|AIza[\w-]{35})\b/.test(s)) return 'credential marker';
   if (/(?:^|\n)[ \t]*(?:export[ \t]+)?(?:[A-Z0-9_]*(?:API_KEY|ACCESS_TOKEN|SECRET_KEY|CLIENT_SECRET|SERVICE_ROLE_KEY|PRIVATE_TOKEN))[ \t]*=[ \t]*["']?(?!x{8}|0{8}|example|dummy|placeholder|your[_-]|replace[_-]|test[_-]|changeme)[a-zA-Z0-9+_.\/-]{24,}/i.test(s)) return 'literal secret';
 }
-function main(){
+async function main(){
+  ({execFileSync} = await import('node:child_process'));
   const mode=process.argv[2]||'--staged';
   if(!['--tracked','--staged'].includes(mode) || process.argv.length>3 || git(['rev-parse','--show-prefix']).toString().trim()) throw Error();
   const changed=mode==='--staged'?new Set(entries(['diff','--cached','--no-ext-diff','--no-renames','--name-only','--diff-filter=ACMTU'])):null;
@@ -79,4 +80,4 @@ function main(){
     process.exitCode=1;
   }
 }
-try{main();}catch{console.error('Privacy guard could not verify the Git index. Run from the project root with Node 18+ and Git.');process.exitCode=2;}
+main().catch(() => {console.error('Privacy guard could not verify the Git index. Run from the project root with Node 18+ and Git.');process.exitCode=2;});

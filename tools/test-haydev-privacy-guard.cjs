@@ -1,11 +1,12 @@
 'use strict';
 // Run from repo root: node tools/test-haydev-privacy-guard.cjs [path/to/guard.cjs]
-const { spawnSync } = require('node:child_process');
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
+async function run() {
+const { spawnSync } = await import('node:child_process');
+const { test } = await import('node:test');
+const assert = await import('node:assert/strict');
+const fs = await import('node:fs');
+const os = await import('node:os');
+const path = await import('node:path');
 
 const guard = path.resolve(process.argv[2] || 'tools/haydev-privacy-guard.cjs');
 const canary = 'TESTONLY_NEVER_ECHO_THIS_IN_LOGS';
@@ -111,4 +112,9 @@ test('private key marker and harmless text in same file extension', t => {
   check('staged',true);
   put('notes.txt','Documentation without secrets');
   check('staged',false);
+});
+}
+run().catch(() => {
+  console.error('Privacy guard tests could not start. Run with Node 18+ and Git.');
+  process.exitCode = 2;
 });
