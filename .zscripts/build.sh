@@ -140,7 +140,7 @@ fi
 PROJECT_DIR="$NEXTJS_PROJECT_DIR" BUILD_DIR="$BUILD_DIR" \
     bash "$SCRIPT_DIR/python-runtime-build.sh"
 
-# 有 Preview 数据库时复制现有数据；没有时直接在部署产物中初始化空库。
+# Initialize isolated runtime data in the build area.
 # 模板源码不携带 db/custom.db，不能依赖 dev.sh 必须在 Deploy 前成功运行过。
 PROJECT_DIR="$NEXTJS_PROJECT_DIR" BUILD_DIR="$BUILD_DIR" \
     bash "$SCRIPT_DIR/database-runtime-build.sh"
@@ -163,7 +163,11 @@ PACKAGE_FILE="${BUILD_DIR}.tar.gz"
 echo ""
 echo "📦 打包构建产物到 $PACKAGE_FILE..."
 cd "$BUILD_DIR" || exit 1
-tar -czf "$PACKAGE_FILE" .
+# Never ship local credentials, upload folders or alternate copies of a runtime DB.
+tar --exclude='.env' --exclude='.env.*' --exclude='.dev.vars*' --exclude='mcp-token' \
+    --exclude='*/upload/*' --exclude='*/uploads/*' --exclude='*/.n??dbg/*' \
+    --exclude='./next-service-dist/*.db' --exclude='./next-service-dist/*.db-*' \
+    --exclude='./next-service-dist/*.sqlite*' -czf "$PACKAGE_FILE" .
 cd - > /dev/null || exit 1
 
 # # 清理临时目录
