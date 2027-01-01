@@ -9,8 +9,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Reject local data in the Git index
-        run: bash .githooks/pre-commit
+      - name: Reject local state in tracked files
+        run: bash .githooks/pre-commit --tracked
+      - name: Check guard against synthetic fixtures
+        run: node tools/test-haydev-privacy-guard.cjs
