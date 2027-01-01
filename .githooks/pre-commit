@@ -14,3 +14,6 @@ if ((blocked)); then
   echo "Blocked $blocked local-only file(s). Unstage local data, environment files and browser profiles." >&2
   exit 1
 fi
+
+# Inspect index bytes. Never read untracked files or print secrets.
+exec node tools/haydev-privacy-guard.cjs "${1:---staged}"

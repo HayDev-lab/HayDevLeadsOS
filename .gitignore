@@ -100,3 +100,31 @@ mcp-token
 **/prisma/**/*.db-*
 **/prisma/**/*.sqlite*
 /upload/
+
+# Personal runtime files. The index guard still checks explicitly added files.
+!.dev.vars.example
+*.env
+*.env.local
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.pfx
+*.p12
+*.key
+*.keystore
+*.jks
+*.kdbx
+playwright/.auth/
+storage-state*.json
+storageState*.json
+Cookies
+Login Data
+.git-credentials
+.netrc
+/data/uploads/
+/public/uploads/
+/storage/uploads/
+/uploads/
