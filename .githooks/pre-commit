@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Check the index only. Never print, evaluate or copy the contents of a file.
+set -euo pipefail
+shopt -s nocasematch
+blocked=0
+while IFS= read -r -d '' file; do
+  case "/$file" in
+    */.env.example|*/.env.sample|*/.env.template) continue ;;
+    */.env|*/.env.*|*/.dev.vars|*/.dev.vars.*|*/mcp-token|*/.n[0-9][0-9]dbg/*|*/EBWebView/*|*/.n04dbg/*|*/.playwright/.auth/*|*/db/*.db|*/db/*.db-*|*/db/*.db.*|*/db/*.sqlite*|*/prisma/*.db|*/prisma/*.db-*|*/prisma/*.sqlite*|/upload/*)
+      ((blocked+=1)) ;;
+  esac
+done < <(git ls-files --cached -z)
+if ((blocked)); then
+  echo "Blocked $blocked local-only file(s). Unstage local data, environment files and browser profiles." >&2
+  exit 1
+fi

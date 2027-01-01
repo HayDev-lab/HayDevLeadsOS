@@ -1,0 +1,16 @@
+name: Local data guard
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tracked-files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reject local data in the Git index
+        run: bash .githooks/pre-commit
